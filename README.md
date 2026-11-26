@@ -1,0 +1,2 @@
+# panel
+"optimizes" the pc
