@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Cyrix.exe
+        shell: pwsh
+        run: ./scripts/publish.ps1 -SkipSign -Zip
+
+      - name: Show checksums
+        shell: pwsh
+        run: Get-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cyrix-win-x64
+          path: |
+            dist/Cyrix.exe
+            dist/SHA256SUMS.txt
+            dist/*.zip
+          if-no-files-found: error

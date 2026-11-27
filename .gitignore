@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+*.log
+.nuget/
+
+# Signing material must never be committed.
+*.pfx
+*.p12
+*.snk

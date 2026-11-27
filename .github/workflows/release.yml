@@ -1,0 +1,104 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish, sign (optional) and package
+        shell: pwsh
+        env:
+          CYRIX_SIGN_CERT_BASE64: ${{ secrets.CYRIX_SIGN_CERT_BASE64 }}
+          CYRIX_SIGN_CERT_PASSWORD: ${{ secrets.CYRIX_SIGN_CERT_PASSWORD }}
+        run: |
+          $arguments = @{ Zip = $true }
+
+          if ($env:CYRIX_SIGN_CERT_BASE64) {
+            if (-not $env:CYRIX_SIGN_CERT_PASSWORD) {
+              throw 'CYRIX_SIGN_CERT_PASSWORD must be set together with CYRIX_SIGN_CERT_BASE64.'
+            }
+
+            $certificate = Join-Path $env:RUNNER_TEMP 'cyrix-signing.pfx'
+            [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:CYRIX_SIGN_CERT_BASE64))
+            $arguments.CertificatePath = $certificate
+            $arguments.CertificatePassword = $env:CYRIX_SIGN_CERT_PASSWORD
+          }
+          else {
+            Write-Warning 'No signing certificate secret is configured. This release will be unsigned.'
+            $arguments.SkipSign = $true
+          }
+
+          ./scripts/publish.ps1 @arguments
+
+          Remove-Item (Join-Path $env:RUNNER_TEMP 'cyrix-signing.pfx') -ErrorAction SilentlyContinue
+
+      - name: Verify artifact
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature dist/Cyrix.exe
+          Write-Host "Authenticode: $($signature.Status)"
+          if ($signature.SignerCertificate) {
+            Write-Host "Signer: $($signature.SignerCertificate.Subject)"
+          }
+          Get-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cyrix-${{ github.ref_name }}-win-x64
+          path: |
+            dist/Cyrix.exe
+            dist/SHA256SUMS.txt
+            dist/*.zip
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          Cyrix $env:GITHUB_REF_NAME
+
+          Remote management for Windows devices, delivered as a single executable.
+
+          Install
+          1. Copy Cyrix.exe to the PC (no installer or .NET runtime needed).
+          2. Run it and choose Set up this PC (server) or Connect to a PC (client).
+          3. Server setup can add the Windows Firewall rule and start Cyrix at sign-in.
+
+          Verify the download
+          Get-FileHash .\Cyrix.exe -Algorithm SHA256
+          Get-AuthenticodeSignature .\Cyrix.exe
+
+          Compare the hash with SHA256SUMS.txt. Unsigned builds may trigger SmartScreen.
+          "@
+
+          $notes | Set-Content -Path release-notes.md -Encoding utf8
+
+          gh release view $env:GITHUB_REF_NAME 2>$null
+
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME dist/Cyrix.exe dist/SHA256SUMS.txt dist/*.zip --clobber
+          }
+          else {
+            gh release create $env:GITHUB_REF_NAME dist/Cyrix.exe dist/SHA256SUMS.txt dist/*.zip `
+              --title "Cyrix $env:GITHUB_REF_NAME" `
+              --notes-file release-notes.md `
+              --verify-tag
+          }

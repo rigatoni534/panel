@@ -1,0 +1,64 @@
+<UserControl x:Class="Cyrix.Client.Pages.ConsolePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <Grid Margin="24,20,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Console" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource BodyText}" Margin="0,6,0,0"
+                           Text="Commands run in the background on the remote PC with the agent's rights. Output keeps streaming while the job runs." />
+            </StackPanel>
+
+            <Border x:Name="StatusPill" Grid.Column="1" Background="{DynamicResource SubtleFillBrush}" CornerRadius="10"
+                    Padding="10,4" VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" Text="not connected" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ComboBox x:Name="ShellBox" Grid.Column="0" SelectedIndex="0" Margin="0,0,8,0"
+                      VerticalContentAlignment="Center">
+                <ComboBoxItem Content="cmd" />
+                <ComboBoxItem Content="powershell" />
+            </ComboBox>
+
+            <ui:TextBox x:Name="CommandBox" Grid.Column="1" Margin="0,0,8,0"
+                        PlaceholderText="ipconfig /all" KeyDown="CommandBox_KeyDown" />
+
+            <ui:Button x:Name="RunButton" Grid.Column="2" Content="Run" Appearance="Primary"
+                       Click="Run_Click" Margin="0,0,8,0" IsEnabled="False" />
+            <ui:Button x:Name="StopButton" Grid.Column="3" Content="Stop" Appearance="Secondary"
+                       Click="Stop_Click" Margin="0,0,8,0" IsEnabled="False" />
+            <ui:Button Grid.Column="4" Content="Clear" Appearance="Secondary" Click="Clear_Click" />
+        </Grid>
+
+        <TextBox x:Name="ConsoleOutput" Grid.Row="2" Style="{StaticResource Terminal}" Margin="0,12,0,0"
+                 VerticalAlignment="Stretch" />
+
+        <TextBlock Grid.Row="3" Style="{StaticResource CaptionText}" Margin="0,10,0,0"
+                   Text="History is kept on the server for this job until the job is cleared. Press Enter to run a command." />
+    </Grid>
+</UserControl>
