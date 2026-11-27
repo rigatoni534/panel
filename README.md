@@ -123,7 +123,7 @@ There is no auto-update. Replace `Cyrix.exe` with the new release and restart th
 3. The client opens on **Devices**: enter a device name (optional), the server address (`192.168.1.20`, `host:6767` or a full URL), your display name and the password. **Save** keeps the device for later; **Connect** saves it and switches to the live overview.
 4. Client pages: **Overview** (CPU, memory, network, uptime, disks, OS, session), **Remote desktop** (live screen, mouse and keyboard, quality presets), **Files** (browse, download, upload), **Console** (`cmd` or PowerShell, streamed output, stop), **Processes** (memory-sorted list, filter, end task), **Activity** (connected clients, disconnect, audit history) and **Power** (lock, sleep, restart, shut down, sign out, cancel).
 
-The client uses the Windows light or dark theme at startup and follows the Windows accent color. **Switch theme** flips it at runtime; all windows update in place.
+The client uses the Windows light or dark theme at startup. **Switch theme** flips it at runtime; all windows update in place. The accent stays Cyrix blue in both themes.
 
 ## Command line
 
@@ -143,7 +143,7 @@ The agent has no window by design; `--gui` signals the running instance over a l
 
 | Area | Implemented |
 |---|---|
-| Design | Windows 10/11 Fluent shell with Segoe UI Variable typography, rounded cards, acrylic backdrop, light/dark theme from Windows, system accent color with guaranteed contrast, branded welcome screen, per-window icon, status pills, empty states, work-area-aware window sizing, Fluent InfoBar, progress rings and page fade transitions |
+| Design | Windows 10/11 Fluent shell with Segoe UI Variable typography, rounded cards, solid Fluent surfaces, light/dark theme from Windows, Cyrix blue accent with contrast-safe variants, branded welcome screen, per-window icon, status pills, empty states, work-area-aware window sizing, Fluent InfoBar, progress rings and page fade transitions |
 | Server | Setup wizard, settings, self-signed HTTPS, certificate fingerprint, start-with-Windows scheduled task, PATH helper, firewall rule, remote-input lock, file-access and power-action locks |
 | Security | PBKDF2-SHA256 password verifier, nonce challenge-response login, bearer sessions (12 h absolute, 45 min idle), per-IP rate limiting, passwordless acknowledgement, explicit session revocation on disconnect |
 | Telemetry | CPU, memory, disks, network rates, uptime, battery, OS, CPU model, addresses, elevation state |
@@ -203,7 +203,6 @@ The agent has no window by design; `--gui` signals the running instance over a l
 - Uploads are capped at 1 GiB per request by the server, and both transfers are cancelled if the client disconnects. Large transfers over slow links show progress but have no resume.
 - Power actions use `shutdown.exe` and the Windows power API. Sleep depends on hardware support; sign-out, restart and shutdown require the interactive user's rights (the agent is normally elevated). Lock, sleep and sign-out are immediate; restart and shutdown honour the delay.
 - Audit history keeps the last 500 entries in memory and a 4 MB file on disk; older entries are rotated out. Audit entries are not tamper-evident.
-- Acrylic translucency depends on Windows composition; on some Windows 10 builds, in high-contrast mode or over Remote Desktop it falls back to a solid background.
 - The M5 verification in this repository is a Linux build check (`dotnet build` with the Windows targeting pack). The executable has not been run in this environment; runtime behavior, DPAPI, the console WebSocket, the process list, screen capture/input, file transfer, power actions and the new Fluent visuals must be checked on Windows.
 - `scripts/publish.ps1` and Authenticode signing are Windows-only and were not executed here. The GitHub release workflow runs them on `windows-latest` when a `v*` tag is pushed.
 - No signing certificate is included. Builds from this repository are unsigned unless a certificate or the release secrets are supplied.

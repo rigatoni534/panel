@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
 
 namespace Cyrix.Infrastructure;
 
@@ -29,7 +30,10 @@ public static class ThemeService
     {
         try
         {
-            ApplicationThemeManager.Apply(IsDark ? ApplicationTheme.Dark : ApplicationTheme.Light);
+            ApplicationThemeManager.Apply(
+                IsDark ? ApplicationTheme.Dark : ApplicationTheme.Light,
+                WindowBackdropType.None,
+                updateAccent: false);
         }
         catch
         {

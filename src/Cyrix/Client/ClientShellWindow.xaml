@@ -10,7 +10,7 @@
                  MinHeight="640"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Acrylic"
+                 WindowBackdropType="None"
                  WindowCornerPreference="Round"
                  Background="{DynamicResource AppBackgroundBrush}">
 

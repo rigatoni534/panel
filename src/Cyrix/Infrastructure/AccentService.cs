@@ -6,8 +6,8 @@ using Wpf.Ui.Appearance;
 namespace Cyrix.Infrastructure;
 
 /// <summary>
-/// Keeps Cyrix's own accent brushes in step with the Windows accent color,
-/// while guaranteeing readable text in both light and dark themes.
+/// Applies the Cyrix blue accent to both the Fluent controls and the custom
+/// theme brushes, with readability guaranteed in light and dark themes.
 /// </summary>
 public static class AccentService
 {
@@ -22,18 +22,15 @@ public static class AccentService
 
         try
         {
-            ApplicationAccentColorManager.ApplySystemAccent();
-
-            var system = ApplicationAccentColorManager.SystemAccent;
-
-            if (system.A > 0 && (system.R | system.G | system.B) != 0)
-            {
-                accent = system;
-            }
+            ApplicationAccentColorManager.Apply(
+                accent,
+                dark ? ApplicationTheme.Dark : ApplicationTheme.Light,
+                false,
+                false);
         }
         catch
         {
-            // The system accent is optional; fall back to the Cyrix blue.
+            // The Fluent controls keep their default accent if this fails.
         }
 
         var soft = Blend(accent, background, dark ? 0.20 : 0.12);
