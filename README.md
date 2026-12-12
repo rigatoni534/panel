@@ -98,7 +98,7 @@ There is no installer. Distribution is the single executable:
 2. Give users `Cyrix.exe` or `Cyrix-0.5.0-win-x64.zip`.
 3. They run it and choose **Set up this PC** or **Connect to a PC**.
 
-The release workflow `.github/workflows/release.yml` runs on `v*` tags and attaches `Cyrix.exe`, `SHA256SUMS.txt` and the zip to a GitHub release:
+The release workflow `.github/workflows/release.yml` runs on `v*` tags (or manually from the Actions tab, using `v<Version>` from the project) and creates a **draft** GitHub release with `Cyrix.exe`, `SHA256SUMS.txt` and the zip attached. Review it, then publish it from the Releases page:
 
 ```powershell
 git tag v0.5.0
